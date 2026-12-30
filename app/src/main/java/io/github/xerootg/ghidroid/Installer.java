@@ -11,6 +11,7 @@ import android.system.ErrnoException;
 import android.system.Os;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -161,7 +162,7 @@ final class Installer {
         }
         String map;
         try (InputStream in = ctx.getAssets().open("fontconfig.properties.in")) {
-            map = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            map = new String(readAllBytes(in), StandardCharsets.UTF_8);
         }
         writeText(fontConfig(), map.replace("@FONTS@", fonts.getAbsolutePath()));
         if (ghidraReady()) {
@@ -517,7 +518,7 @@ final class Installer {
         HttpURLConnection c = open(url);
         c.setRequestProperty("Accept", "application/vnd.github+json");
         try (InputStream in = c.getInputStream()) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            return new String(readAllBytes(in), StandardCharsets.UTF_8);
         }
     }
 
@@ -537,14 +538,24 @@ final class Installer {
         return sb.toString();
     }
 
+    static byte[] readAllBytes(InputStream in) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        copy(in, out);
+        return out.toByteArray();
+    }
+
+    static void copy(InputStream in, OutputStream out) throws IOException {
+        byte[] buf = new byte[1 << 16];
+        int n;
+        while ((n = in.read(buf)) > 0) {
+            out.write(buf, 0, n);
+        }
+    }
+
     static void copy(InputStream in, File out) throws IOException {
         out.getParentFile().mkdirs();
         try (OutputStream o = new FileOutputStream(out)) {
-            byte[] buf = new byte[1 << 16];
-            int n;
-            while ((n = in.read(buf)) > 0) {
-                o.write(buf, 0, n);
-            }
+            copy(in, o);
         }
     }
 

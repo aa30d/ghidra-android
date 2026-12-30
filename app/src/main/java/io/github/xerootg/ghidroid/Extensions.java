@@ -184,7 +184,7 @@ final class Extensions {
                 }
                 f.getParentFile().mkdirs();
                 try (InputStream in = z.getInputStream(e); OutputStream o = new FileOutputStream(f)) {
-                    in.transferTo(o);
+                    Installer.copy(in, o);
                 }
             }
             if (forceVersion) {
@@ -262,7 +262,7 @@ final class Extensions {
     static String http(String url) throws IOException {
         HttpURLConnection c = open(url);
         try (InputStream in = c.getInputStream()) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            return new String(Installer.readAllBytes(in), StandardCharsets.UTF_8);
         }
     }
 
@@ -270,7 +270,7 @@ final class Extensions {
         HttpURLConnection c = open(url);
         out.getParentFile().mkdirs();
         try (InputStream in = c.getInputStream(); OutputStream o = new FileOutputStream(out)) {
-            in.transferTo(o);
+            Installer.copy(in, o);
         }
     }
 
@@ -304,7 +304,7 @@ final class Extensions {
                 } else {
                     f.getParentFile().mkdirs();
                     try (InputStream in = z.getInputStream(e); OutputStream o = new FileOutputStream(f)) {
-                        in.transferTo(o);
+                        Installer.copy(in, o);
                     }
                 }
             }

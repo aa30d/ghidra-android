@@ -99,7 +99,7 @@ final class BundledExtensions {
                 File src = new File(ext.workDir(), ASSET);
                 src.getParentFile().mkdirs();
                 try (InputStream in = app.getAssets().open(ASSET); OutputStream o = new FileOutputStream(src)) {
-                    in.transferTo(o);
+                    Installer.copy(in, o);
                 }
                 project = ext.unpackSource(src, new File(ext.workDir(), "bundled"));
                 out.getParentFile().mkdirs();

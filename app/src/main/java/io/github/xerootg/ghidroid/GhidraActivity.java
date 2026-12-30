@@ -174,13 +174,18 @@ public final class GhidraActivity extends Activity implements Native.Host, Surfa
         screen.requestFocus();
 
         // Back gestures (no key event) close dialogs and menus in Ghidra too.
-        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> screen.tapKey(KeyMap.VK_ESCAPE, 0x1b));
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> screen.tapKey(KeyMap.VK_ESCAPE, 0x1b));
 
-        registerReceiver(themeReceiver, new android.content.IntentFilter(ACTION_THEME_CHANGED),
-                Context.RECEIVER_NOT_EXPORTED);
-        registerReceiver(exitReceiver, new android.content.IntentFilter(ACTION_EXIT),
-                Context.RECEIVER_NOT_EXPORTED);
+            registerReceiver(themeReceiver, new android.content.IntentFilter(ACTION_THEME_CHANGED),
+                    Context.RECEIVER_NOT_EXPORTED);
+            registerReceiver(exitReceiver, new android.content.IntentFilter(ACTION_EXIT),
+                    Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(themeReceiver, new android.content.IntentFilter(ACTION_THEME_CHANGED));
+            registerReceiver(exitReceiver, new android.content.IntentFilter(ACTION_EXIT));
+        }
 
         Intent svc = new Intent(this, GhidraService.class);
         startForegroundService(svc);
